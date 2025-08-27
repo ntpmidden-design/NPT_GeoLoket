@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NTP GeoLoket – SCAN Projecten</title>
+  <link rel="icon" href="Logo_NTP.png" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+  <style>
+    :root{
+      --ntp-cyan:#00AEEF;
+      --text:#0f172a;
+      --muted:#475569;
+      --bg:#ffffff;
+      --card-border:#e5e7eb;
+    }
+    body{margin:0;font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text)}
+    header{text-align:center;padding:2rem 1rem;border-bottom:1px solid var(--card-border)}
+    header img{height:60px;margin-bottom:.5rem}
+    header h1{margin:.5rem 0 0;font-size:2rem}
+    .back-btn{display:inline-block;margin-top:1rem;padding:.6rem 1.2rem;background:var(--ntp-cyan);color:#fff;font-weight:600;border-radius:6px;text-decoration:none;transition:background .2s}
+    .back-btn:hover{background:#0095d6}
+    #projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;padding:2rem}
+    .card{background:#fff;border:1px solid var(--card-border);border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.05);overflow:hidden;transition:transform .2s}
+    .card:hover{transform:translateY(-4px)}
+    .card h3{margin:0;font-size:1.1rem;font-weight:600;padding:.75rem 1rem;border-bottom:1px solid var(--card-border)}
+    .card .content{padding:1rem}
+    .btn{display:inline-block;margin-top:.5rem;padding:.4rem .8rem;border-radius:6px;font-size:.9rem;font-weight:500;text-decoration:none;background:var(--ntp-cyan);color:#fff}
+    .btn:hover{background:#0095d6}
+    .qr{margin-top:.75rem}
+    #map{width:90%;max-width:1200px;height:500px;margin:2rem auto;border:1px solid var(--card-border);border-radius:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <img src="Logo_NTP.png" alt="NTP"/>
+    <h1>SCAN – Xgrid Projecten</h1>
+    <a href="index.html" class="back-btn">← Terug naar hoofdpagina</a>
+  </header>
+  <main>
+    <div id="projects"></div>
+    <div id="map"></div>
+  </main>
+
+  <script>
+    const projects=[
+      {id:"apeldoorn-wilhelmina",title:"Apeldoorn – Wilhelmina Druckerstraat",url:"https://lcc-viewer.xgrids.com/pub/dbmahu-wilhelmina_druckerstraat",lat:52.211653,lng:5.9548165},
+      {id:"doetinchem-1",title:"Doetinchem – 1",url:"https://lcc-viewer.xgrids.com/pub/dbmahu-doetinchem_1",lat:51.9595997,lng:6.2990643},
+      {id:"huizen-1",title:"Huizen – Stadenlande 1",url:"https://lcc-viewer.xgrids.com/pub/dbmahu-huizen_stadenlande_1",lat:52.2939495,lng:5.2532121},
+      {id:"huizen-2",title:"Huizen – Stadenlande 2",url:"https://lcc-viewer.xgrids.com/pub/dbmahu-huizen_stadenlande_2",lat:52.2883596,lng:5.2535263},
+      {id:"nijkerk-camperbuurt",title:"Nijkerk – Camperbuurt",url:"https://lcc-viewer.xgrids.com/pub/dbmahu-camperbuurt",lat:52.2302263,lng:5.4890607},
+      {id:"nijkerk-depot",title:"Nijkerk – Depot",url:"https://lcc-viewer.xgrids.com/pub/dbmahu-depot_nijkerk",lat:52.2236767,lng:5.4610231},
+      {id:"westervoort",title:"Westervoort",url:"https://lcc-viewer.xgrids.com/pub/dbmahu-westervoort",lat:51.9626715,lng:5.9669338}
+    ];
+
+    function renderProjects(){
+      const container=document.getElementById('projects');
+      container.innerHTML='';
+      projects.forEach(p=>{
+        const card=document.createElement('div');
+        card.className='card';
+        card.innerHTML=`<h3>${p.title}</h3><div class="content"><a class="btn" href="${p.url}" target="_blank">Openen</a><canvas id="qr-${p.id}" class="qr"></canvas></div>`;
+        container.appendChild(card);
+        new QRious({element:document.getElementById(`qr-${p.id}`),value:p.url,size:80,foreground:'#00AEEF'});
+      });
+    }
+
+    function initMap(){
+      if(typeof L==='undefined')return;
+      const map=L.map('map').setView([52.15,5.3],8);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+      projects.forEach(p=>{
+        if(p.lat&&p.lng){
+          L.marker([p.lat,p.lng]).addTo(map).bindPopup(`<b>${p.title}</b><br><a href='${p.url}' target='_blank'>Open project</a>`);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded',()=>{
+      renderProjects();
+      initMap();
+    });
+  </script>
+</body>
+</html>
